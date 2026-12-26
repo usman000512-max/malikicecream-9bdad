@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import { policy } from "./src/lib/csp";
 
-const https = Boolean(process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"));
+const vercelDomain = process.env.VERCEL_ENV === "production"
+  ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+  : process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercelDomain ? `https://${vercelDomain}` : undefined);
+const https = Boolean(siteUrl?.startsWith("https://"));
 const PRIVATE = "admin|account|checkout|cart|wishlist|order-success|login|register|forgot-password|reset-password";
 
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -10,6 +14,7 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: siteUrl ? { NEXT_PUBLIC_SITE_URL: siteUrl } : {},
   agentRules: false,
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   // The local database reads these files at run time.

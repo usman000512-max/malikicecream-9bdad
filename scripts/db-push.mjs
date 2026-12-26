@@ -2,9 +2,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import postgres from "postgres";
-try { process.loadEnvFile(".env.local"); } catch {}
-if (!process.env.DATABASE_URL) { console.error("DATABASE_URL is empty. Add it to .env.local first."); process.exit(1); }
-const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 1, onnotice: () => {} });
+for (const file of [".env.local", ".env.development.local"]) { try { process.loadEnvFile(file); } catch {} }
+const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+if (!url) { console.error("DATABASE_URL is empty. Add it to .env.local first."); process.exit(1); }
+const sql = postgres(url, { prepare: false, max: 1, onnotice: () => {} });
 try {
   await sql.unsafe("create schema if not exists malik_private; create table if not exists malik_private.migrations (name text primary key, applied_at timestamptz default now())");
   const done = new Set((await sql.unsafe("select name from malik_private.migrations")).map((r) => r.name));
