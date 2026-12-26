@@ -3,9 +3,11 @@ import "server-only";
 const read = (name: string) => process.env[name]?.trim() || undefined;
 
 export const env = {
-  siteUrl: (read("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
+  // next.config.ts fills this in from the Vercel production domain when it is not set.
+  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(/\/$/, ""),
   ownerEmail: read("OWNER_EMAIL")?.toLowerCase(),
-  databaseUrl: read("DATABASE_URL"),
+  // POSTGRES_URL is the transaction pooler string the Vercel Supabase integration provides.
+  databaseUrl: read("DATABASE_URL") ?? read("POSTGRES_URL"),
   supabaseUrl: read("NEXT_PUBLIC_SUPABASE_URL"),
   supabaseKey: read("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
   supabaseSecret: read("SUPABASE_SECRET_KEY"),
